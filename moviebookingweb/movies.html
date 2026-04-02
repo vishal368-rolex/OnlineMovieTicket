@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Movies</title>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- 🔝 TOP BAR -->
+<div class="top-bar">
+    <div class="logo"> CINEVERSE</div>
+
+    <div class="profile">
+        <span>👤 <span id="userName"></span></span>
+        <button onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<!-- 👋 WELCOME TEXT -->
+<h1 id="welcomeUser" class="welcome"></h1>
+
+<h2>Select Movie</h2>
+
+<div class="movies">
+
+    <div class="card" onclick="selectMovie('Vikram')">
+        <img src="images/vikram.jpg">
+    
+        <div class="info">
+        ⭐ 8.5 | ⏱ 2h 53m
+        </div>
+
+    <p>Vikram</p>
+</div>
+
+    <div class="card" onclick="selectMovie('Leo')">
+    <img src="images/leo.jpg">
+    <div class="info">⭐ 7.8 | ⏱ 2h 44m</div>
+    <p>Leo</p>
+</div>
+
+<div class="card" onclick="selectMovie('Retro')">
+    <img src="images/retro.jpg">
+    <div class="info">⭐ 8.0 | ⏱ 2h 42m</div>
+    <p>Retro</p>
+</div>
+
+<div class="card" onclick="selectMovie('Coolie')">
+    <img src="images/coolie.jpg">
+    <div class="info">⭐ 7.7 | ⏱ 2h 50m</div>
+    <p>Coolie</p>
+</div>
+
+</div>
+
+<script>
+// 👤 Load user + typing effect
+window.onload = function () {
+    let user = localStorage.getItem("user") || "User";
+
+    // profile name
+    document.getElementById("userName").innerText = user;
+
+    // typing welcome
+    let text = "Welcome, " + user + " 👋";
+    let i = 0;
+
+    function typeWriter() {
+        if (i < text.length) {
+            document.getElementById("welcomeUser").innerText += text.charAt(i);
+            i++;
+            setTimeout(typeWriter, 50);
+        }
+    }
+
+    document.getElementById("welcomeUser").innerText = "";
+    typeWriter();
+};
+
+// 🎬 select movie
+function selectMovie(name){
+    localStorage.setItem("movie", name);  // ✅ MUST exist
+    window.location.href = "showtime.html";
+}
+
+// 🔒 logout
+function logout() {
+    localStorage.clear();
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

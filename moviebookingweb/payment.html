@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Payment</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="payment-container">
+
+    <h1 class="pay-title">💳 Payment</h1>
+
+    <!-- 🎬 Booking Info -->
+    <div class="pay-details" id="details"></div>
+
+    <!-- 💰 Total -->
+    <h2 id="amount"></h2>
+
+    <!-- 💳 Card UI -->
+    <div class="card-box">
+        <p>CARD NUMBER</p>
+        <input type="text" placeholder="1234 5678 9012 3456">
+
+        <div class="row">
+            <div>
+                <p>EXPIRY</p>
+                <input type="text" placeholder="MM/YY">
+            </div>
+
+            <div>
+                <p>CVV</p>
+                <input type="password" placeholder="123">
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔘 Button -->
+    <button class="pay-btn" onclick="pay()">Pay Now</button>
+
+</div>
+
+<script>
+window.onload = function () {
+
+    let movie = localStorage.getItem("movie");
+    let screen = localStorage.getItem("screen");
+    let time = localStorage.getItem("time");
+    let total = localStorage.getItem("total");
+
+    document.getElementById("details").innerText =
+        movie + " | " + screen + " | " + time;
+
+    document.getElementById("amount").innerText =
+        "Total: ₹" + total;
+};
+
+function pay() {
+    alert("Payment Successful 🎉");
+    window.location.href = "ticket.html";
+}
+</script>
+
+</body>
+</html>

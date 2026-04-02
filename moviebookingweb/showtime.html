@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Show</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<h1 id="movieTitle"></h1>
+
+<h2>Select Screen</h2>
+<div class="options" id="screens"></div>
+
+<h2>Select Show Time</h2>
+<div class="options" id="times"></div>
+
+<br><br>
+<button onclick="proceed()">Proceed to Booking</button>
+
+<script>
+let selectedScreen = "";
+let selectedTime = "";
+let selectedIndex = -1;
+
+// 🎬 Screen mapping
+function getScreen(movie) {
+    if (movie === "Vikram") return "Screen 1";
+    if (movie === "Leo") return "Screen 2";
+    if (movie === "Retro") return "Screen 3";
+    if (movie === "Coolie") return "Screen 4";
+}
+
+// 🎬 Show timings
+function getTimings(movie) {
+    if (movie === "Vikram")
+        return ["9:00 AM","12:30 PM","4:00 PM","7:30 PM","11:00 PM"];
+
+    if (movie === "Leo")
+        return ["9:10 AM","12:40 PM","4:10 PM","7:45 PM","11:15 PM"];
+
+    if (movie === "Retro")
+        return ["9:15 AM","12:25 PM","3:45 PM","7:00 PM","10:15 PM"];
+
+    if (movie === "Coolie")
+        return ["9:05 AM","12:35 PM","4:05 PM","7:25 PM","10:45 PM"];
+}
+
+window.onload = function () {
+
+    let movie = localStorage.getItem("movie");
+
+    document.getElementById("movieTitle").innerText = "🎬 " + movie;
+
+    let screen = getScreen(movie);
+    let screenDiv = document.getElementById("screens");
+
+    let btn = document.createElement("button");
+    btn.innerText = screen;
+
+    btn.onclick = function () {
+        selectedScreen = screen;
+        btn.classList.add("active");
+    };
+
+    screenDiv.appendChild(btn);
+
+    let times = getTimings(movie);
+    let timeDiv = document.getElementById("times");
+
+    times.forEach((t, index) => {
+
+        let b = document.createElement("button");
+        b.innerText = t;
+
+        b.onclick = function () {
+
+            selectedTime = t;
+            selectedIndex = index;
+
+            // 🔥 SAVE INDEX
+            localStorage.setItem("showIndex", index);
+
+            document.querySelectorAll("#times button")
+                .forEach(x => x.classList.remove("active"));
+
+            b.classList.add("active");
+        };
+
+        timeDiv.appendChild(b);
+    });
+};
+
+function proceed() {
+    if (selectedIndex === -1) {
+        alert("Select time");
+        return;
+    }
+
+    localStorage.setItem("screen", selectedScreen);
+    localStorage.setItem("time", selectedTime);
+
+    window.location.href = "booking.html";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Booking</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<h2 id="movieName"></h2>
+
+<!-- 🎬 Movie + Screen + Time -->
+<h3 id="details"></h3>
+
+<!-- ✅ FIXED CATEGORY -->
+<h3 style="color:#ccc;">Category: Premium - ₹200</h3>
+
+<!-- 🎟 POPUP -->
+<div id="popup" class="popup">
+    <div class="popup-box">
+        <h2>How many seats?</h2>
+
+        <div class="seat-count">
+            <span onclick="selectCount(this,1)">1</span>
+            <span onclick="selectCount(this,2)">2</span>
+            <span onclick="selectCount(this,3)">3</span>
+            <span onclick="selectCount(this,4)">4</span>
+            <span onclick="selectCount(this,5)">5</span>
+            <span onclick="selectCount(this,6)">6</span>
+            <span onclick="selectCount(this,7)">7</span>
+            <span onclick="selectCount(this,8)">8</span>
+            <span onclick="selectCount(this,9)">9</span>
+            <span onclick="selectCount(this,10)">10</span>
+        </div>
+
+        <button onclick="startBooking()">Select Seats</button>
+    </div>
+</div>
+
+<!-- 🎬 THEATRE -->
+<div class="theatre">
+    <div id="rowLabels" class="rows-labels"></div>
+    <div id="seats" class="seat-layout"></div>
+</div>
+
+<!-- 🎥 SCREEN -->
+<h3 class="screen">SCREEN THIS WAY 🎥</h3>
+
+<br>
+<button onclick="book()">Confirm Booking</button>
+
+<h3 id="bill"></h3>
+
+<script src="script.js"></script>
+
+</body>
+</html>

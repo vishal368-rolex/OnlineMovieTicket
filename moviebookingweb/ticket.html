@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ticket</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- QR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- Image download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+</head>
+<body>
+
+<h1 class="success">Booking Confirmed</h1>
+<h3>Booking ID <b id="bookingId"></b></h3>
+
+<!-- 🎟 TICKET -->
+<div class="ticket-card" id="ticket">
+
+    <!-- Poster -->
+    <img id="poster" class="poster">
+
+    <!-- Info -->
+    <div class="ticket-info">
+        <h2 id="movie"></h2>
+        <p id="time"></p>
+        <p>CineVerse Cinemas, Coimbatore</p>
+        <p id="seats" class="seat-info"></p>
+    </div>
+
+    <!-- QR -->
+    <div id="qrcode"></div>
+
+</div>
+
+<!-- Download -->
+<button onclick="downloadImage()">Download Ticket</button>
+
+<br><br>
+
+<!-- 🔥 CANCEL SECTION -->
+<h2>Cancel Ticket</h2>
+
+<!-- Full Cancel -->
+<button onclick="fullCancel()">Cancel Full Ticket</button>
+
+<br><br>
+
+<!-- Partial Cancel -->
+<h3>Cancel Selected Seats</h3>
+<input type="text" id="cancelSeats" placeholder="Enter seats like F4,F5">
+
+<br><br>
+
+<button onclick="partialCancel()">Cancel Selected</button>
+
+<h3 id="cancelMsg"></h3>
+
+<div class="stamp">CONFIRMED</div>
+
+<script>
+window.onload = function () {
+
+    let movie = localStorage.getItem("movie");
+    let time = localStorage.getItem("time");
+    let screen = localStorage.getItem("screen");
+    let seats = JSON.parse(localStorage.getItem("selectedSeats")) || [];
+
+    let bookingId = "CV" + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("bookingId").innerText = bookingId;
+
+    document.getElementById("movie").innerText =
+        movie + " (" + screen + ")";
+
+    document.getElementById("time").innerText = time;
+
+    function getSeatName(index) {
+        let rows = ["A","B","C","D","E","F","G","H"];
+        let row = rows[Math.floor(index / 12)];
+        let col = (index % 12) + 1;
+        return row + col;
+    }
+
+    let seatNames = seats.map(i => getSeatName(i));
+
+    document.getElementById("seats").innerText =
+        "Premium - " + seatNames.join(", ");
+
+    document.getElementById("poster").src =
+        "images/" + movie.toLowerCase() + ".jpg";
+
+    new QRCode(document.getElementById("qrcode"), {
+        text: bookingId + " | " + movie + " | " + time + " | " + seatNames.join(", "),
+        width: 100,
+        height: 100
+    });
+}
+
+
+// DOWNLOAD
+function downloadImage() {
+
+    let ticket = document.getElementById("ticket");
+
+    // wait for images to load
+    let images = ticket.getElementsByTagName("img");
+
+    let loaded = 0;
+
+    if (images.length === 0) {
+        capture();
+        return;
+    }
+
+    for (let i = 0; i < images.length; i++) {
+        if (images[i].complete) {
+            loaded++;
+        } else {
+            images[i].onload = () => {
+                loaded++;
+                if (loaded === images.length) capture();
+            };
+        }
+    }
+
+    if (loaded === images.length) capture();
+
+    function capture() {
+        html2canvas(ticket, {
+            useCORS: true,
+            scale: 2
+        }).then(canvas => {
+
+            let link = document.createElement("a");
+            link.download = "Ticket.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    }
+}
+
+
+// FULL CANCEL (BACKEND)
+function fullCancel() {
+
+    let selectedSeats = JSON.parse(localStorage.getItem("selectedSeats")) || [];
+
+    let movie = localStorage.getItem("movie");
+    let index = localStorage.getItem("showIndex");
+
+    let promises = selectedSeats.map(i => {
+        return fetch("http://localhost:8080/api/cancel?movie=" + movie + "&index=" + index + "&seat=" + (i + 1), {
+            method: "POST"
+        });
+    });
+
+    Promise.all(promises).then(() => {
+
+        localStorage.setItem("selectedSeats", JSON.stringify([]));
+
+        document.getElementById("cancelMsg").innerText =
+            "All tickets cancelled. Refund processed.";
+
+        alert("Cancelled successfully");
+
+        window.location.href = "booking.html";
+    });
+}
+
+
+// PARTIAL CANCEL (BACKEND)
+function partialCancel() {
+
+    let input = document.getElementById("cancelSeats").value.toUpperCase();
+
+    if (!input) {
+        alert("Enter seat numbers");
+        return;
+    }
+
+    let movie = localStorage.getItem("movie");
+    let index = localStorage.getItem("showIndex");
+
+    let rows = ["A","B","C","D","E","F","G","H"];
+
+    let cancelList = input.split(",");
+
+    let refund = 0;
+
+    let promises = cancelList.map(seat => {
+
+        let clean = seat.trim();
+
+        let row = clean.charAt(0);
+        let col = parseInt(clean.substring(1));
+
+        let rowIndex = rows.indexOf(row);
+
+        if (rowIndex === -1 || isNaN(col)) {
+            alert("Invalid seat " + clean);
+            return;
+        }
+
+        let seatIndex = rowIndex * 12 + (col - 1);
+
+        refund += 200;
+
+        return fetch("http://localhost:8080/api/cancel?movie=" + movie + "&index=" + index + "&seat=" + (seatIndex + 1), {
+            method: "POST"
+        });
+    });
+
+    Promise.all(promises).then(() => {
+
+        document.getElementById("cancelMsg").innerText =
+            "Refund: ₹" + refund;
+
+        alert("Selected seats cancelled");
+
+        window.location.href = "booking.html";
+    });
+}
+</script>
+
+</body>
+</html>
